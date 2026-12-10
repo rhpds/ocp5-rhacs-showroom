@@ -12,11 +12,10 @@
 # release is the Argo CD Application lightwell-java. This script waits for
 # that Application. It does not oc apply that workload. It also enables
 # bash tab completion for oc, kubectl, and roxctl. This script also applies
-# rhel-webserver in rhacs-virt-webserver and the checkout-service and
-# ledger-service user-defined networks under setup/user-defined-network/.
-# rhel-webserver joins checkout-service with the checkout containers.
-# GitOps keeps rhel9-vm in rhacs-virt. Those networks do not modify
-# demo-apps namespaces.
+# the checkout-service and ledger-service user-defined networks under
+# setup/user-defined-network/, and the one lab guest, rhel9-vm in rhacs-virt.
+# GitOps enables VSOCK and does not create that virtual machine.
+# Those networks do not modify demo-apps namespaces.
 #
 # Quiet by default (progress bar + current step). Use --verbose for full logs.
 #
@@ -1711,101 +1710,34 @@ do_user_defined_network() {
   echo "ClusterUserDefinedNetwork ledger-service is ready on 192.168.211.0/24 (namespace ledger)."
 }
 
-# rhel-webserver is the second guest. GitOps keeps rhel9-vm in rhacs-virt.
-# The agent binary is still served by roxagent-bin in that namespace.
-# The guest joins checkout-service, the same primary UDN as checkout-web
-# and checkout-api. The primary label is only accepted when the namespace
-# is created, so a namespace still on the old webserver network is replaced.
+# The only lab guest. GitOps enables VSOCK in rhacs-virt and does not create
+# this virtual machine. Drop a previously deployed rhel-webserver so a re-run
+# leaves one guest.
 do_acs_vm() {
-  local ns=rhacs-virt-webserver
-  local vm=rhel-webserver
-  local deadline phase status machine binding udn_state part iface
-  acs_vm_status "Deploy rhel-webserver (namespace ${ns})"
+  local ns=rhacs-virt
+  local vm=rhel9-vm
+  local deadline phase status
+  acs_vm_status "Deploy rhel9-vm (namespace ${ns})"
+  if oc get ns rhacs-virt-webserver >/dev/null 2>&1; then
+    oc -n rhacs-virt-webserver delete vm/rhel-webserver --ignore-not-found --wait=false >/dev/null 2>&1 || true
+  fi
   if oc get ns "${ns}" >/dev/null 2>&1; then
-    udn_state="$(oc get ns "${ns}" -o json | jq -r 'if .metadata.labels["k8s.ovn.org/primary-user-defined-network"] == null then "missing" else "present" end')"
-    part="$(oc get ns "${ns}" -o json | jq -r '.metadata.labels["app.kubernetes.io/part-of"] // ""')"
-    if [[ "${udn_state}" == "missing" || "${part}" != "checkout-service" ]]; then
-      acs_vm_status "Deploy rhel-webserver (recreating ${ns} on checkout-service)"
-      oc delete ns "${ns}" --wait=true --timeout=180s
-    fi
-  fi
-  # webserver was a VM-only network. Drop it so this namespace is not
-  # selected by two primary networks.
-  if oc get clusteruserdefinednetwork webserver >/dev/null 2>&1; then
-    acs_vm_status "Deploy rhel-webserver (removing webserver network)"
-    oc delete clusteruserdefinednetwork webserver --wait=true --timeout=180s
-  fi
-  oc apply -f "${SCRIPT_DIR}/acs-vm/namespace.yaml"
-  deadline=$((SECONDS + 180))
-  while true; do
-    status="$(oc get clusteruserdefinednetwork checkout-service -o jsonpath='{range .status.conditions[?(@.type=="NetworkCreated")]}{.status}{" "}{.message}{end}' 2>/dev/null || true)"
-    if [[ "${status}" == True*"${ns}"* ]]; then
-      echo "Namespace ${ns} joined checkout-service (192.168.210.0/24) with checkout-web and checkout-api."
-      break
-    fi
-    if (( SECONDS >= deadline )); then
-      echo "Error: ${ns} did not join checkout-service within 180s (status=${status:-absent})." >&2
-      oc get clusteruserdefinednetwork checkout-service -o yaml >&2 || true
-      return 1
-    fi
-    acs_vm_status "Deploy rhel-webserver (waiting for checkout-service)"
-    sleep 3
-  done
-
-  if oc -n "${ns}" get "vm/${vm}" >/dev/null 2>&1; then
-    machine="$(oc -n "${ns}" get "vm/${vm}" -o jsonpath='{.spec.template.spec.domain.machine.type}' 2>/dev/null || true)"
-    secure="$(oc -n "${ns}" get "vm/${vm}" -o jsonpath='{.spec.template.spec.domain.firmware.bootloader.efi.secureBoot}' 2>/dev/null || true)"
-    binding="$(oc -n "${ns}" get "vm/${vm}" -o jsonpath='{.spec.template.spec.domain.devices.interfaces[0].binding.name}' 2>/dev/null || true)"
-    iface="$(oc -n "${ns}" get "vm/${vm}" -o jsonpath='{.spec.template.spec.domain.devices.interfaces[0].name}' 2>/dev/null || true)"
-    if [[ "${machine}" != "pc-q35-rhel9.6.0" || "${secure}" != "false" || "${binding}" != "l2bridge" || "${iface}" != "checkout-service" || "$(oc -n "${ns}" get "vm/${vm}" -o jsonpath='{.metadata.deletionTimestamp}' 2>/dev/null || true)" != "" ]]; then
-      acs_vm_status "Deploy rhel-webserver (removing previous guest)"
-      oc -n "${ns}" delete "vm/${vm}" --wait=false --ignore-not-found || true
-      deadline=$((SECONDS + 120))
-      while oc -n "${ns}" get "vm/${vm}" >/dev/null 2>&1; do
-        if (( SECONDS >= deadline )); then
-          echo "Previous ${vm} did not finish deleting; clearing finalizers."
-          oc -n "${ns}" patch "vm/${vm}" --type=json -p '[{"op":"remove","path":"/metadata/finalizers"}]' >/dev/null 2>&1 || true
-          oc -n "${ns}" delete "vmi/${vm}" --wait=false --ignore-not-found >/dev/null 2>&1 || true
-          sleep 2
-          break
-        fi
-        acs_vm_status "Deploy rhel-webserver (previous guest is terminating)"
-        sleep 5
-      done
-    fi
+    oc -n "${ns}" delete vm/rhel-webserver --ignore-not-found --wait=false >/dev/null 2>&1 || true
+  else
+    oc create namespace "${ns}"
   fi
 
-  acs_vm_status "Deploy rhel-webserver (applying lab manifest)"
-  oc apply -f "${SCRIPT_DIR}/acs-vm/rhel-webserver-cloudinit-secret.yaml"
-  oc apply -f "${SCRIPT_DIR}/acs-vm/rhel-webserver-vm.yaml"
-  # Firmware is fixed at guest start. A VMI that booted with Secure Boot
-  # keeps kernel lockdown until it is replaced. Only restart when Secure Boot
-  # is explicitly on. An empty value is the new guest still writing its spec,
-  # and deleting that VMI is what virt-controller reports as CrashLoopBackOff.
-  if oc -n "${ns}" get "vmi/${vm}" >/dev/null 2>&1; then
-    secure="$(oc -n "${ns}" get "vmi/${vm}" -o jsonpath='{.spec.domain.firmware.bootloader.efi.secureBoot}' 2>/dev/null || true)"
-    binding="$(oc -n "${ns}" get "vmi/${vm}" -o jsonpath='{.spec.domain.devices.interfaces[0].binding.name}' 2>/dev/null || true)"
-    iface="$(oc -n "${ns}" get "vmi/${vm}" -o jsonpath='{.spec.domain.devices.interfaces[0].name}' 2>/dev/null || true)"
-    if [[ -n "${binding}" && "${binding}" != "l2bridge" ]] || [[ -n "${iface}" && "${iface}" != "checkout-service" ]]; then
-      acs_vm_status "Deploy rhel-webserver (restarting guest on checkout-service)"
-      oc -n "${ns}" delete "vmi/${vm}" --wait=false
-    elif [[ "${secure}" == "true" ]]; then
-      acs_vm_status "Deploy rhel-webserver (restarting guest without Secure Boot)"
-      oc -n "${ns}" delete "vmi/${vm}" --wait=false
-    fi
-  fi
+  acs_vm_status "Deploy rhel9-vm (applying lab manifest)"
+  oc apply -f "${SCRIPT_DIR}/acs-vm/rhel9-vm-cloudinit-secret.yaml"
+  oc apply -f "${SCRIPT_DIR}/acs-vm/rhel9-vm.yaml"
 
   deadline=$((SECONDS + 600))
   while true; do
     phase="$(oc -n "${ns}" get "vmi/${vm}" -o jsonpath='{.status.phase}' 2>/dev/null || true)"
     status="$(oc -n "${ns}" get "vm/${vm}" -o jsonpath='{.status.printableStatus}' 2>/dev/null || true)"
     if [[ "${phase}" == "Running" ]]; then
-      binding="$(oc -n "${ns}" get "vmi/${vm}" -o jsonpath='{.spec.domain.devices.interfaces[0].binding.name}' 2>/dev/null || true)"
-      iface="$(oc -n "${ns}" get "vmi/${vm}" -o jsonpath='{.spec.domain.devices.interfaces[0].name}' 2>/dev/null || true)"
-      if [[ "${binding}" == "l2bridge" && "${iface}" == "checkout-service" ]]; then
-        echo "${vm} is Running in ${ns} on checkout-service (192.168.210.0/24) with checkout-web and checkout-api. Cloud-init still registers the guest and starts roxagent."
-        return 0
-      fi
+      echo "${vm} is Running in ${ns}. Cloud-init installs roxagent and starts it for Sensor."
+      return 0
     fi
     case "${status}" in
       Error|CrashLoop|CrashLoopBackOff|ErrImagePull|ImagePullBackOff|DataVolumeError)
@@ -1827,7 +1759,7 @@ do_acs_vm() {
       oc -n "${ns}" describe "vm/${vm}" >&2 || true
       return 1
     fi
-    acs_vm_status "Deploy rhel-webserver (${status:-starting})"
+    acs_vm_status "Deploy rhel9-vm (${status:-starting})"
     sleep 5
   done
 }
@@ -1840,7 +1772,7 @@ fi
 progress_run "Verify OpenShift access" do_verify_admin
 progress_run "Wait for Lightwell Java release" do_wait_lightwell_java
 progress_run "Deploy checkout and ledger networks" do_user_defined_network
-progress_run "Deploy rhel-webserver" do_acs_vm
+progress_run "Deploy rhel9-vm" do_acs_vm
 progress_run "Register ACS MCP with Lightspeed" lightspeed_ensure_acs_mcp
 progress_run "Read Quay credentials and account token" load_quay_env
 progress_run "Make Quay repositories public" publish_quay_repositories
