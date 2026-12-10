@@ -171,8 +171,6 @@ IMPORTANT: PolicySet + Placement + inform then enforce. Do not rewrite cluster `
 
 NOTE: GitOps of these same CRs is 301-02. Tenant NetworkPolicy still cannot beat platform ANP (xref:301-03-multi-tenant-zero-trust-network.adoc[301-03]).
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExeXdiMmFwaTNrbW02cTNod3BmaTh2aGRrdDJsc3d4NHpqNXY5ZzkwNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/073QSCJf2tIbtWjZpb/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 Removes the STRIDE PolicySet and `stride-workloads`. Leaves RHACM and the 201-10 DoD Policy (if present).

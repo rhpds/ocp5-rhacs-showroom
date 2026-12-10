@@ -215,8 +215,6 @@ Quick facts: this is one layer of a larger zero-trust stack—pair with NetworkP
 
 This track is complete. Return to the xref:index.adoc[home page] to choose the next track.
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcjJmczc4MmswYmk1cnhvZ254ZXBiZ2M3bGJzbDV5eDQ3OGlqNWdwdyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/QSSA5Bd56W25ytLIwz/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 Run the roadshow module cleanup script. It removes the PostgreSQL SPIFFE namespaces and leaves the ZTWIM operator in place.

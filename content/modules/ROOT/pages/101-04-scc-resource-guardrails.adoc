@@ -306,8 +306,6 @@ IMPORTANT: stay on restricted SCC, fix or replace images before granting excepti
 
 TIP: OpenShift assigns a random UID on purpose so the same image can run in any namespace. CPU and memory *requests* decide where a pod is scheduled; *limits* cap what it can consume. Fix or replace the image before you grant an SCC exception.
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcW84bjNhdDZnN3VhbjkwOGdta2s5Yzg5anFscmU0Mm94cmVmcXVjZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/cEODGfeOYMRxK/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 Before moving to the next module, run the lab cleanup script to reset transient resources from this module.

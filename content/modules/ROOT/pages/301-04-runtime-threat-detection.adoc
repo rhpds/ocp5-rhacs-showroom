@@ -113,8 +113,6 @@ IMPORTANT: save the cloned policy. Collector must be running on the node that sc
 
 NOTE: Next is xref:301-05-incident-response-forensics.adoc[301-05] — join this kill to kube-apiserver `exec` in Splunk.
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcTYwZWZlazBoanhlcXV3NjkxdWg5YW52djBvMW1vYzkwZ3ZuYW4wOCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/YrMrSUfeh5do2FISt8/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 Deletes `301-04-runtime`. The cloned ACS policy stays in Central unless you delete it in the UI (leave it if you are continuing to 301-05).

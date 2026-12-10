@@ -71,8 +71,6 @@ oc get pods -n vault 2>/dev/null || echo "Vault not running — 201-05 is the in
 
 Information disclosure at 301 is **proof**: etcd type, no env secrets, TLS at the edge. Sandboxed isolation (Kata) is xref:201-09-sandboxed-containers-intro.adoc[201-09].
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMGh0OWkxemNoNmF4dG9lNHE4bncwOWpkdzR6NHJ6dDNuOW0xYnMwaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/7auaKlfmip8gE/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 No objects created.

@@ -210,8 +210,6 @@ Leave encryption enabled. Disabling it (`type: identity`) decrypts the store aga
 
 NOTE: enable at install when you can; enabling later is cluster-wide and can take 20+ minutes. Performance impact is usually small versus the data-protection win. This does not replace RBAC or xref:101-06-secrets-management.adoc[101-06] Secret hygiene.
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMGh0OWkxemNoNmF4dG9lNHE4bncwOWpkdzR6NHJ6dDNuOW0xYnMwaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/7auaKlfmip8gE/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 Before moving to the next module, run the lab cleanup script. It removes the lab project and the etcd copy files. It does **not** disable cluster etcd encryption.

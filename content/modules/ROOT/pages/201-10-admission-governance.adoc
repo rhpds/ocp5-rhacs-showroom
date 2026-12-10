@@ -201,8 +201,6 @@ IMPORTANT: RHACM Policy + Placement + ConfigurationPolicy, progressive inform th
 
 NOTE: pair fleet Policy with CI scanning so developers fail earlier. The STRIDE PolicySet (Quota, automount, default-deny) is xref:301-01-platform-security-governance.adoc[301-01]. GitOps of catalog Python is xref:301-02-gitops-policy-compliance.adoc[301-02].
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcTN6N2l3OXR0OXo4eGRkb3dpaHdocWRxZzQzN3A4OHQ3NTEycjFhaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/C1AaD43G6rMlZjT628/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 Before moving to the next module, run the lab cleanup script. It removes the DoD Policy objects and `dod-workloads`. It does not uninstall RHACM.

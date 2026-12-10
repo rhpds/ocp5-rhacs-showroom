@@ -400,8 +400,6 @@ IMPORTANT: Vault (or equivalent) as source of truth, Kubernetes auth bound to na
 
 NOTE: prefer short-lived, identity-bound access over copied passwords. Lab cleanup runs `setup/vault-lab/cleanup-vault-lab.sh` via `lab-cleanup.sh --module 201-05`.
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExYzMyaHRsNTdwZWRlejRycGtpNTkxOGlyMjJsODE4OHFiaWd3NjFpNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/rVVFWyTINqG7C/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 When you finish this module, run the roadshow cleanup script. It uninstalls External Secrets Operator and Vault and removes the related namespaces.

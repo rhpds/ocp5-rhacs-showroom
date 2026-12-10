@@ -156,8 +156,6 @@ What breaks without this:
 
 IMPORTANT: remove the VAP in cleanup so it does not linger on the shared cluster.
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbDR4amFzZ2ZiNGNkaTVwM3lscmxycDMzMnB4bTdwYWd0emlsOHJiYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/qunFC4tNsyA8y9M36d/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 Deletes `301-06-supply` and the digest VAP/binding.
