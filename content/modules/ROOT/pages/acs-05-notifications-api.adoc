@@ -80,7 +80,7 @@ Attach the notifier to a policy you already have. This lab reuses *No bash allow
 
 *Procedure*
 
-. On the left-hand side of the application, click the *Platform Configuration* tab and select *Policy Management*:
+. On the left-hand side of the application, open *Platform Configuration* and select *Policy Management*. The filter is *Policy* → *Name*:
 
 image::07-pol-not-00.png[link=self, window=blank, width=100%]
 
