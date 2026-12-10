@@ -64,6 +64,8 @@ IMPORTANT: You should be redirected to your ACS instance at a page that looks li
 
 == Uninstall the "On-Prem" RHACS Operator
 
+IMPORTANT: Do not uninstall the RHACS operator on this shared roadshow cluster. Central is already running here, and removing the operator takes the console offline for everyone. The steps below describe the cloud-service exercise. On this cluster, use *Ecosystem → Software Catalog* and *Installed Operators* only to confirm the operator is already installed.
+
 While you're waiting for the Central Services to spin up, head over to the OpenShift console to uninstall the existing operator. 
 
 *Procedure*

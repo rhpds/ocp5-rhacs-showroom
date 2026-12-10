@@ -313,7 +313,7 @@ image::01-acs-nav.png[link=self, window=blank, width=100%, Navigation Menu]
 The left-hand navigation menu provides access to each of the security use cases, as well as product configuration to integrate RHACS with your existing tooling:
 
 - *Dashboard:* Summary view of your environment
-- *Network Graph:* Network flows, listening endpoints, and policy simulation — xref:acs-06-network-and-runtime.adoc[06 Network and Runtime Security]
+- *Network:* Network flows, listening endpoints, and policy simulation — xref:acs-06-network-and-runtime.adoc[06 Network and Runtime Security]
 - *Violations:* Policy violation events and enforcement status — xref:acs-06-network-and-runtime.adoc[06 Network and Runtime Security]
 - *Compliance:* CIS, PCI-DSS, and STIG coverage — xref:acs-04-compliance.adoc[04 Compliance]
 - *Vulnerability Management:* Workload, platform, and node CVE views — xref:acs-01-vulnerability-management.adoc[01 Vulnerability Management]
@@ -340,11 +340,11 @@ These counters are clickable, providing fast access to the desired list view pag
 |============
 |Counter|Destination
 |Clusters|Platform Configuration -> Clusters
-|Nodes|Configuration Management -> Applications & Infrastructure -> Nodes
+|Nodes|Configuration Management -> Application & Infrastructure -> Nodes
 |Violations|Violations Main Menu
-|Deployments|Configuration Management -> Applications & Infrastructure -> Deployments
-|Images|Vulnerability Management -> Dashboard -> Images
-|Secrets|Configuration Management -> Applications & Infrastructure -> Secrets
+|Deployments|Configuration Management -> Application & Infrastructure -> Deployments
+|Images|Vulnerability Management -> All vulnerable images
+|Secrets|Configuration Management -> Application & Infrastructure -> Secrets
 |============
 
 ==== The Dashboard Filter
@@ -377,7 +377,7 @@ Clone, edit, and create policies. RHACS ships with many defaults; this is where 
 
 image::01-pc-3.png[link=self, window=blank, width=100%]
 
-Group deployments into collections and attach policies, reporting, or compliance workflows to those groups.
+The console marks *Collections* as deprecated. The page still groups deployments, and the banner says collection scope for scheduled image vulnerability reports is deprecated in favor of a custom scope in Vulnerability reporting.
 
 ==== Integrations
 
@@ -395,11 +395,11 @@ Configure authentication providers, roles, permission sets, and access scopes.
 
 image::01-pc-7.png[link=self, window=blank, width=100%]
 
-Manage data retention, cluster settings, and platform configuration.
+Manage platform component namespaces and data retention.
 
 image::01-pc-9.png[link=self, window=blank, width=100%]
 
-Monitor sensor upgrades, credential expiration, and generate diagnostic bundles from *System Health*.
+Monitor sensor capability status, credential expiration, and generate diagnostic bundles from *System Health*.
 
 Other Platform Configuration areas include *Exception Configuration* and *Administration Events*—useful for vulnerability exceptions and platform troubleshooting.
 

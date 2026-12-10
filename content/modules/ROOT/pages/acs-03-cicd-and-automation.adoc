@@ -25,7 +25,7 @@ Administrator login is available with:
 | *Password:* | {openshift_admin_password} 
 |===
 
-Navigate to the *Cluster* dropdown menu and then select *All Clusters*: 
+Open the perspective switcher at the top of the navigation (it starts on *Core platform*) and select *Fleet management*: 
 
 image::05-acm-00.png[link=self, window=blank, width=100%, Cluster Selection Menu]
 
@@ -117,13 +117,13 @@ roxctl --insecure-skip-tls-verify -e $ROX_CENTRAL_ADDRESS:443 image check --imag
 
 image::05-acm-07.png[link=self, window=blank, width=100%]
 
-> Notice how the policies are System, Locally managed, and Externally managed?
+> On this cluster the `alpine` filter returns two *System* policies: *Alpine Linux Package Manager (apk) in Image* and *Alpine Linux Package Manager Execution*.
 
 What's the difference?
 
 * System policies come with RHACS by default
 * Locally managed policies are created in RHACS or via the API
-* Externally managed policies are managed via GitOps and policy as code
+* Externally managed policies are managed via GitOps and policy as code, and they appear in this list after the ApplicationSet syncs
 
 [start=3]
 . Delete a locally managed conflicting build policy if you created one earlier (skip if the name is not found):

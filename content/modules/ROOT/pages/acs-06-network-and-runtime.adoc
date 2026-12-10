@@ -43,7 +43,7 @@ This is the first step in shifting left: after you block `apk` at runtime, you p
 image::04-policy-00.png[link=self, window=blank, width=100%, Policy Management Dashboard]
 
 [start=2]
-. Filter through the policies to find *Alpine Linux Package Manager Execution* or use the search bar to select *Policy*:
+. Filter *Policy* → *Name* for *Alpine Linux Package Manager Execution*:
 
 image::04-policy-01.png[link=self, window=blank, width=100%, Policy Management Search]
 
@@ -60,7 +60,7 @@ Package managers like apt, apk, and yum/dnf belong on hosts, not in running cont
 
 *Procedure*
 
-. Click the *Actions* button, then click *CLONE policy*. Then give it the name "Alpine Linux Package Manager Execution - Runtime":
+. Open the policy, click *Actions*, then click *Clone policy*. Then give it the name "Alpine Linux Package Manager Execution - Runtime":
 
 [source,text]
 ----
@@ -76,9 +76,9 @@ image::04-policy-04.png[link=self, window=blank, width=100%]
 
 [start=3]
 . Enable runtime enforcement by clicking the *inform and enforce* button:
-. Configure enforcement behavior by selecting *Enforce at Runtime*:
+. Configure enforcement behavior by selecting *Enforce at Runtime*.
 
-image::04-policy-03.png[link=self, window=blank, width=100%, Enforce Runtime Policy]
+The system policy shown above stays at response *Inform*. Enforcement applies only to the clone.
 
 [start=5]
 . Click *Next*:
@@ -171,7 +171,7 @@ Now, let's aim to get the *backend* namespace on that list.
 image::ex-net-1.png[link=self, window=blank, width=100%]
 
 ====
-The graph does not display any results by default. This is a performance choice as large environments will become unwieldy in a dashboard like this.
+The graph shows *Nothing to render yet* until you select a cluster and at least one namespace. The cluster `local-cluster` is already selected.
 ====
 
 [start=2]
@@ -183,7 +183,7 @@ image::ex-net-2.png[link=self, window=blank, width=100%]
 . Review the legend at the bottom left of the page.
 
 ====
-Notice how there is a namespace type labeled *Related namespace*. You should see two other namespaces related to the backend namespace. This is because there is network traffic between these three namespaces. 
+The legend includes *Related namespace grouping*. With only `backend` selected, the graph still draws `openshift-dns` because the backend workloads talk to DNS.
 ====
 
 image::ex-net-3.png[link=self, window=blank, width=100%]
@@ -204,7 +204,7 @@ image::ex-net-5.png[link=self, window=blank, width=100%]
 image::ex-net-7.png[link=self, window=blank, width=100%]
 
 ====
-TIP: You should see no active YAMLs in the namespace since we have not created any network policies in the backend namespace.
+TIP: *View active YAMLS* should say *No network policies*. The backend namespace does not have any yet.
 ====
 
 [start=6]

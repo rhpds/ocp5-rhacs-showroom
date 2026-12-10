@@ -14,7 +14,7 @@
 
 == The Configuration Management Tab
 
-The configuration management tab contains a lot of useful information that directs you to other dashboards. It is currently undergoing an overhaul, and the RHACS team is looking for feedback. 
+The configuration management tab contains a lot of useful information that directs you to other dashboards. The console marks this dashboard as deprecated: security configuration data is moving into risk and policy workflows. The dashboard is still available in this environment. 
 
 Here are the four top use cases that we tend to see from people looking into security configuration management:
 
@@ -66,7 +66,7 @@ curl -k -X GET "https://$ROX_CENTRAL_ADDRESS:443/v1/secrets" -H "Authorization: 
 NOTE: Some deployments will have "UNDETERMINED" and others will have "PUBLIC_CERTIFICATE" and "CERT_PRIVATE_KEY". 
 
 [start=3]
-. Next, in the Secrets view, filter the secrets by *Cluster: production* & *Image Pull Secret Registry: quay.io*:
+. Next, in the Secrets view, filter by *Cluster: local-cluster*. This cluster's name is `local-cluster`, and the type column shows which of those secrets are image pull secrets.
 
 image::03-cm-03.png[link=self, window=blank, width=100%]
 
@@ -84,7 +84,7 @@ The top right of the web page contains many variables by which you can sort and 
 *Procedure*
 
 [start=1]
-. Select "Applications & Infrastructure," then select "Clusters":
+. Select *Application & Infrastructure*, then select *Clusters*:
 
 image::03-cm-04.png[link=self, window=blank, width=100%]
 
@@ -122,7 +122,7 @@ image::03-risk-02.png[link=self, window=blank, width=100%]
 
 The *Risk Indicators* tab shows why this deployment is highly risky. The deployment has serious, fixable vulnerabilities, but it also has configurations such as service exposure outside the cluster, making it more likely to be attacked. In addition, other configurations, such as privileged containers, mean that a successful attacker has access to the underlying host network and file system, including other containers running on that host.
 
-> What is the *"Riskiest deployment"*? Why do you think it was rated that way?
+> What is the *"Riskiest deployment"*? On this cluster it is `gitea`, at priority 1. `visa-processor` is further down the list, at priority 6. Why do you think each one was rated that way?
 
 [start=3]
 . Navigate to the bottom of the *Risk Indicators* page and take a minute to review the *Components Useful for Attackers* section:
@@ -131,12 +131,12 @@ image::03-risk-03.png[link=self, window=blank, width=100%]
 
 NOTE: The configuration details are automatically pulled by RHACS from OpenShift and Kubernetes distributions. A risk score is applied to each factor, making the risk report immediately available as soon as you start running RHACS.
 
-This "visa-processor" image is highly insecure in the service configuration section. The container has:
+This "visa-processor" deployment is highly insecure in the service configuration section. The workload has:
 
-* SYS_ADMIN capabilities
-* Port 22 is exposed in an unknown manner
-* Components such as app, bash, curl, and wget are available
-* Apache Struts is present in the image
+* `SYS_ADMIN` added, and the sidecar container is privileged
+* Port 22 exposed in an unknown manner, and port 8080 exposed in the cluster
+* Components useful to an attacker: `apt`, `bash`, `curl`, and `wget` on the main image, plus `netcat` on the sidecar
+* A critical policy violation for Apache Struts CVE-2017-5638
 
 This means that if successful, the attacker will have significant control over the system.
 
@@ -171,13 +171,13 @@ image::03-risk-06.png[link=self, window=blank, width=100%]
 > Does this qualify as anomalous behavior? Is this behavior normal in a container?
 
 [start=8]
-. Click the *View Graph* in the header bar to call up the *Event Timeline*:
+. On the *Process discovery* tab, click *View Graph* in the Event Timeline card:
 
 image::03-risk-07.png[link=self, window=blank, width=100%]
 
 image::03-risk-08.png[link=self, window=blank, width=100%]
 
-The event timeline shows for each pod the process activity that has occurred over time. It has the visa-processor and visa-processor-sidecar information in the interface.
+The event timeline opens a panel for the visa-processor pod. On this cluster it shows 8 events across 1 pod, starting with the pod start event.
 
 [start=9]
 . Click the squares or circles for the process activity:
@@ -188,7 +188,7 @@ image::03-risk-08.png[link=self, window=blank, width=100%]
 While RHACS monitored baseline activity, it detected a few policy violations from the container. 
 
 [start=10]
-. Click the blue dot to view the flagged issues:
+. Review the events in that panel:
 
 image::03-risk-09.png[link=self, window=blank, width=100%]
 
@@ -202,9 +202,8 @@ You can create new security policies based on the filtering criteria selected in
 
 *Procedure*
 
-. Go to the "Risk" dashboard:
-. Enter `Process Name` in the filter bar (where it reads `Add one or more resource filters`) and select the *Process Name* key.
-. Enter `bash` and then press *Enter*.
+. Go to the *Risk* view.
+. In the *Filter deployments* bar, select *Process Name*, enter `bash`, and apply the value.
 
 image::03-risk-10.png[link=self, window=blank, width=100%]
 
@@ -220,7 +219,7 @@ IMPORTANT: What deployments did you expect to see?
 image::03-risk-11.png[link=self, window=blank, width=100%]
 
 [start=5]
-. Click the *Create Policy* button next to the filter bar: 
+. Click the *Create policy* button at the top right. It is available once a filter is applied: 
 
 image::03-risk-12.png[link=self, window=blank, width=100%]
 
@@ -308,7 +307,7 @@ oc delete -f $APP_HOME/skupper-demo/frontend.yml
 
 [start=2]
 . Navigate to Platform Configuration → Policy Management:
-. On the *Policy Management* page, type *Policy* then *Alpine Linux Package Manager (apk) in Image* into the filter bar at the top.
+. On the *Policy management* page, set the filter to *Policy* → *Name*, then enter *Alpine Linux Package Manager (apk) in Image*.
 
 IMPORTANT: This time you are going to edit a different policy for the Alpine Linux Package Manager (apk), specifically related to the *Build & Deploy* phases.
 
