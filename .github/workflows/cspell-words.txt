@@ -54,6 +54,7 @@ ingresscontroller
 ISSO
 ITSM
 jsonpatch
+kataconfig
 keylessly
 Konflux
 KSPM
