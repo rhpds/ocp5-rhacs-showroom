@@ -57,7 +57,11 @@ kind: OperatorGroup
 metadata:
   name: zero-trust-workload-identity-manager
   namespace: ${NAMESPACE}
-spec: {}
+spec:
+  # Explicit targetNamespaces: an empty spec leaves status.namespaces empty,
+  # so OLM never builds an InstallPlan and the subscription stays unresolved.
+  targetNamespaces:
+    - ${NAMESPACE}
 ---
 apiVersion: operators.coreos.com/v1alpha1
 kind: Subscription

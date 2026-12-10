@@ -282,8 +282,12 @@ This output is telling us that all connections are currently authorized into the
 
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
-roxctl netpol generate $TUTORIAL_HOME/kubernetes-manifests/medical-application/backend/everything.yml >> $TUTORIAL_HOME/kubernetes-manifests/medical-application/backend/everything.yml
-roxctl netpol generate $TUTORIAL_HOME/kubernetes-manifests/medical-application/backend/everything.yml
+MANIFEST=$TUTORIAL_HOME/kubernetes-manifests/medical-application/backend/everything.yml
+GENERATED=$(mktemp)
+roxctl netpol generate "$MANIFEST" > "$GENERATED"
+cat "$GENERATED" >> "$MANIFEST"
+cat "$GENERATED"
+rm -f "$GENERATED"
 ----
 
 Now we have network policies! Time to put them to work.

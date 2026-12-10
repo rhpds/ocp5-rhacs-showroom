@@ -38,12 +38,16 @@ Click each step for the full solution.
 
 This is the intro: cert-manager writes a Secret. The signer is local. Clients need `--cacert` or `-k`. That is enough for a lab mTLS mount; it is not enough for “the world trusts this name.”
 
-.Get pods in namespace openshift-cert-manager. Expect cert-manager pods Running
+.Get pods in namespace cert-manager. Expect cert-manager pods Running
 [%collapsible]
 ====
+NOTE: The cert-manager Operator installs into `cert-manager-operator`, but the
+controller, CA injector, and webhook it manages run in `cert-manager`. Those
+operand pods are the ones to check here.
+
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
-oc get pods -n openshift-cert-manager
+oc get pods -n cert-manager
 ----
 ====
 

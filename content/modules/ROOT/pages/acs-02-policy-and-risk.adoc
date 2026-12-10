@@ -43,7 +43,7 @@ image::03-cm-02.png[link=self, window=blank, width=100%]
 
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
-curl -k X GET "https://$ROX_CENTRAL_ADDRESS:443/v1/secrets" -H "Authorization: Bearer $ROX_API_TOKEN" -H "Content-Type: application/json" | jq
+curl -k -X GET "https://$ROX_CENTRAL_ADDRESS:443/v1/secrets" -H "Authorization: Bearer $ROX_API_TOKEN" -H "Content-Type: application/json" | jq
 ----
 
 [.console-output]
@@ -257,7 +257,7 @@ image::03-risk-12.png[link=self, window=blank, width=100%]
 * *Activation state*: Enable
 * *Response method*: `Inform`
 
-[start=10]
+[start=11]
 . Click "Next"
 . Review the policy and select "Save":
 
@@ -312,14 +312,14 @@ oc delete -f $APP_HOME/skupper-demo/frontend.yml
 
 IMPORTANT: This time you are going to edit a different policy for the Alpine Linux Package Manager (apk), specifically related to the *Build & Deploy* phases.
 
-[start=3]
+[start=4]
 . Click on the *Alpine Linux Package Manager (apk) in Image* options (the three dots on the right side of the screen) and select *Clone policy*:
 
 IMPORTANT: Make sure to *CLONE* the policy. Cloning policies ensures the default policies aren't altered.
 
 image::04-deploy-00.png[link=self, window=blank, width=100%]
 
-[start=4]
+[start=5]
 . Give the policy a new name, such as `Alpine Linux Package Manager in Image - Enforce Deploy`. The best practice would be to add a description for future policy enforcers as well:
 
 [source,text]
@@ -327,7 +327,7 @@ image::04-deploy-00.png[link=self, window=blank, width=100%]
 Alpine Linux Package Manager in Image - Enforce Deploy
 ----
 
-[start=5]
+[start=6]
 . Click *Next*
 . Next, deselect *Build* stage so that only the Deploy stage is selected:
 
@@ -337,7 +337,7 @@ NOTE: Since certain policy criteria is specific to each stage, you have to reset
 
 > Now, we want to target our specific deployment with an image label.
 
-[start=7]
+[start=8]
 . Click *Next*:
 . Click on the *Image contents* dropdown on the right side of the browser:
 . Find the *Image component* label and drag it to the default policy criteria:
@@ -347,12 +347,12 @@ Your policy should look like this:
 
 image::04-deploy-02.png[link=self, window=blank, width=100%]
 
-[start=11]
+[start=12]
 . In Policy behavior -> Actions, click *Inform and enforce* + *Enforce on Deploy*:
 
 image::04-deploy-03.png[link=self, window=blank, width=100%]
 
-[start=12]
+[start=13]
 . Click *Next*:
 . Review the changes:
 . Click *Save*:
@@ -375,7 +375,7 @@ oc apply -f $APP_HOME/skupper-demo/frontend.yml
 
 *Expected:* Admission webhook denies the deployment—policy *Alpine Linux Package Manager in Image - Enforce Deploy* violated because container `frontend` includes `apk-tools`.
 
-[start=15]
+[start=16]
 . Verify the frontend application against the policies you've created:
 
 [source,bash,subs="+macros,+attributes",role=execute]

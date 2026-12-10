@@ -725,7 +725,11 @@ grade_oc_wait() {
 def run_blocks(blocks, log):
     lines = [
         "set -e",
-        "set -o pipefail",
+        # No "set -o pipefail": module steps are written for the interactive
+        # Showroom terminal, which does not set it. With pipefail, any
+        # "cmd | head -n" where cmd outputs more than n lines fails the module
+        # -- head exits first, cmd dies on SIGPIPE (141), and the pipeline
+        # reports that. That is a grading artifact, not a broken step.
         'cd "$HOME"',
         HELPERS.strip(),
         'if [[ -f "$HOME/.acs-roadshow/env" ]]; then',
@@ -859,6 +863,13 @@ def main():
         metavar="MODULE",
         help="Grade only these module ids (repeatable), for example --only 101-04",
     )
+    parser.add_argument(
+        "--track",
+        action="append",
+        default=[],
+        choices=TRACKS,
+        help="Grade only these tracks (repeatable), for example --track acs",
+    )
     args = parser.parse_args()
     if not NAV.is_file():
         print(f"nav not found: {NAV}", file=sys.stderr)
@@ -886,9 +897,12 @@ def main():
 
     try:
         selected = set(args.only)
+        tracks = set(args.track)
         for name in nav_pages():
             label = module_id(name)
             if selected and label not in selected:
+                continue
+            if tracks and track_of(label) not in tracks:
                 continue
             track = track_of(label)
             if track != current_track:

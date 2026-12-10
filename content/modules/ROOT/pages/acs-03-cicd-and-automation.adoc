@@ -47,8 +47,8 @@ image::05-acm-02.png[link=self, window=blank, width=100%]
 pac-custom-policies
 ----
 
-[start=3]
-. Under the Argo server, select *Add Argo Server*: 
+[start=4]
+. Under the Argo server, select *Add Argo Server*:
 
 image::05-acm-03.png[link=self, window=blank, width=100%]
 
@@ -83,7 +83,7 @@ image::05-acm-05.png[link=self, window=blank, width=100%]
 
 image::05-acm-06.png[link=self, window=blank, width=100%]
 
-[start=14]
+[start=15]
 . Click "*Next*":
 . Click "*Submit*":
 . Click on "Topology" and wait for the policies to go green:
@@ -101,7 +101,7 @@ Let's run the check again to check if the policies were successful.
 
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
-roxctl -e $ROX_CENTRAL_ADDRESS:443 image check --image {quay_url}/{quay_user}/frontend:0.1
+roxctl --insecure-skip-tls-verify -e $ROX_CENTRAL_ADDRESS:443 image check --image {quay_url}/{quay_user}/frontend:0.1
 ----
 
 *Expected:* Failing APK and GitOps-managed policies. If you created *Alpine Linux Package Manager in Image - Enforce Deploy* in xref:acs-02-policy-and-risk.adoc[02 Policy and Risk], it appears here as well.
@@ -130,18 +130,20 @@ What's the difference?
 
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
-POLICY_ID=$(curl -X GET \
+POLICY_ID=$(curl -sk -X GET \
   -H "Authorization: Bearer $ROX_API_TOKEN" \
   -H "Content-Type: application/json" \
   https://$ROX_CENTRAL_ADDRESS/v1/policies | jq -r '.policies[] | select(.name=="Alpine Linux Package Manager in Image - Enforce Build") | .id')
 
-curl -X DELETE \
-  -H "Authorization: Bearer $ROX_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-        "id": "$POLICY_ID"
-      }' \
-  https://$ROX_CENTRAL_ADDRESS/v1/policies/$POLICY_ID
+if [ -z "$POLICY_ID" ]; then
+  echo "No locally managed 'Alpine Linux Package Manager in Image - Enforce Build' policy found -- nothing to delete."
+else
+  curl -sk -X DELETE \
+    -H "Authorization: Bearer $ROX_API_TOKEN" \
+    -H "Content-Type: application/json" \
+    https://$ROX_CENTRAL_ADDRESS/v1/policies/$POLICY_ID
+  echo "Deleted policy $POLICY_ID"
+fi
 ----
 
 > Nice job! 
@@ -175,7 +177,7 @@ image::05-cd-03.png[link=self, window=blank, width=100%]
 
 > Start a pipeline run:
 
-[start=8]
+[start=3]
 . Click the three dots on the right side of the screen and select *start*:
 
 image::05-cd-05.png[link=self, window=blank, width=100%]
@@ -184,7 +186,7 @@ image::05-cd-05.png[link=self, window=blank, width=100%]
 This pipeline works by taking an image that you have created and passing it through a "roxctl image scan" and a "roxctl image check" process.
 ----
 
-[start=9]
+[start=4]
 . Let's use the *frontend:0.1* image that we've been using all day. Run the following and input it into the image bar:
 
 [source,bash,subs="+macros,+attributes",role=execute]
@@ -202,7 +204,7 @@ Why do you think the pipeline failed?
 
 Let's look at the logs.
 
-[start=10]
+[start=5]
 . Take a look at the log snippet on the bottom right of the page:
 
 image::05-cd-09.png[link=self, window=blank, width=100%]
@@ -211,7 +213,7 @@ image::05-cd-09.png[link=self, window=blank, width=100%]
 
 > Inspect the pipeline secret template:
 
-[start=11]
+[start=6]
 . Run the following in the terminal:
 
 [source,bash,subs="+macros,+attributes",role=execute]
@@ -221,18 +223,26 @@ cat $TUTORIAL_HOME/openshift-pipelines/secrets/rox-secrets.yml
 
 The secret requires `rox_central_endpoint` and `rox_api_token`. Update placeholders with your Central route and API token:
 
-[start=12]
+[start=7]
 . Run the following in the terminal to update the RHACS Central address and API Token:
 
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
-ACS_URL=$(oc -n stackrox get route central -o jsonpath='{.spec.host}')
+if oc get ns rhacs-operator >/dev/null 2>&1; then
+  CENTRAL_NS=rhacs-operator
+elif oc get ns stackrox >/dev/null 2>&1; then
+  CENTRAL_NS=stackrox
+else
+  echo "Central namespace not found"
+  exit 1
+fi
+ACS_URL=$(oc -n "$CENTRAL_NS" get route central -o jsonpath='{.spec.host}')
 ACS_URL_PORT=$(echo "$ACS_URL" | sed 's/$/:443/')
 sed -i "s|ROXCTL_CENTRAL_ENDPOINT|$ACS_URL_PORT|g" $TUTORIAL_HOME/openshift-pipelines/secrets/rox-secrets.yml
 sed -i "s|API_TOKEN|$ROX_API_TOKEN|g" $TUTORIAL_HOME/openshift-pipelines/secrets/rox-secrets.yml
 ----
 
-[start=14]
+[start=8]
 . Apply the updated secret:
 
 [source,bash,subs="+macros,+attributes",role=execute]

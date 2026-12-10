@@ -266,13 +266,21 @@ oc get fileintegrity -n openshift-file-integrity
 ====
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
-for attempt in $(seq 1 60); do
+> AIDE has to build a baseline on every node first. On a small cluster that is
+> usually 10-20 minutes, so this loop waits up to 25.
+
+for attempt in $(seq 1 150); do
   if oc get fileintegritynodestatus -n openshift-file-integrity --no-headers 2>/dev/null | grep -q .; then
     break
   fi
-  echo "waiting for FileIntegrityNodeStatus ($attempt)"
+  echo "waiting for FileIntegrityNodeStatus ($attempt/150)"
   sleep 10
 done
+if ! oc get fileintegritynodestatus -n openshift-file-integrity --no-headers 2>/dev/null | grep -q .; then
+  echo "FileIntegrityNodeStatus did not appear within 25 minutes."
+  echo "Check the aide pods: oc get pods -n openshift-file-integrity"
+  exit 1
+fi
 oc get fileintegritynodestatus -n openshift-file-integrity
 ----
 ====

@@ -78,7 +78,7 @@ oc apply -f ~/ocp5-rhacs-showroom/setup/supply-chain-lab/require-digest-vap.yaml
 ====
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
-output=$(oc apply -n 301-06-supply -f - <<'EOF'
+output=$(oc apply -n 301-06-supply -f - 2>&1 <<'EOF'
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -98,7 +98,7 @@ spec:
         image: registry.access.redhat.com/ubi9/python-311:latest
         command: ["sleep", "infinity"]
 EOF
-2>&1) && status=0 || status=$?
+) && status=0 || status=$?
 printf '%s\n' "$output"
 if [[ "$status" -eq 0 ]]; then
   echo "expected denial, tag-only deploy was allowed"

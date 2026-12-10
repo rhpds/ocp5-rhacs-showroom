@@ -59,7 +59,7 @@ stop: ## Stop the serving container
 	@echo "Stopped serve process."
 
 test: ## Run module tests (TRACK=acs MODULE=101-01 CONTENT_ONLY=1)
-	python3 tests/run.py $(if $(TRACK),--track $(TRACK),) $(if $(MODULE),--module $(MODULE),) $(if $(CONTENT_ONLY),--content-only,)
+	python3 tests/grade.py $(if $(TRACK),--track $(TRACK),) $(if $(MODULE),--only $(MODULE),) $(if $(CONTENT_ONLY),--dry-run,)
 
 reset: ## Clean, build, and serve (full reset)
 	$(MAKE) --no-print-directory stop

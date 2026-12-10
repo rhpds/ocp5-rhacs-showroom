@@ -123,6 +123,11 @@ Expected output: no output. Do not print the remote URL after this step. It cont
 ----
 cd /tmp/spring-boot-lw-poc
 MIRROR_POD="$(oc -n lightwell-repo get pods -l job-name=oc-mirror-learner --field-selector=status.phase=Succeeded -o jsonpath='{range .items[*]}{.metadata.creationTimestamp} {.metadata.name}{"\n"}{end}' | sort | awk 'END {print $2}')"
+if [ -z "${MIRROR_POD}" ]; then
+  echo "No Succeeded oc-mirror-learner pod in lightwell-repo."
+  echo "Module 1.2 (Mirror into the Trust Boundary) has to finish before this step."
+  exit 1
+fi
 DEST="$(oc -n lightwell-repo logs "${MIRROR_POD}" -c copy-signatures | grep '^DEST_PULLSPEC=' | cut -d= -f2-)"
 test -n "${DEST}"
 python3 - "${DEST}" << 'PY'

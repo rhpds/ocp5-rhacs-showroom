@@ -53,14 +53,9 @@ image::11-setup-04.png[link=self, window=blank, width=100%]
 
 IMPORTANT: Take note of the API and roxctl URL's. It will be useful for connecting to the service later.
 
-image::11-setup-04.png[link=self, window=blank, width=100%]
-
-[start=3]
-. Click on the *Name* of your Central Service instance. You will be redirected to a page with all of the Central Services details and a few extra resources.
-
 image::11-setup-05.png[link=self, window=blank, width=100%]
 
-[start=4]
+[start=3]
 . Click on *Open ACS Console* and login to your account.
 
 image::11-setup-06.png[link=self, window=blank, width=100%]
@@ -275,13 +270,13 @@ ls -lah "/tmp/$CHECKPOINT_FILE"
 image::fsi-security/criu-checkpoint.png[CRIU checkpoint archive,link=self, window=blank, width=100%]
 ====
 
-.Install checkpointctl from https://raw.githubusercontent.com/jmhbnz/checkpointctl/main/bin/checkpointctl to /tmp/checkpointctl, then run checkpointctl inspect --ps-tree-env on `/tmp/checkpoint-payment-gateway_payment-gateway*`. Expect exfil.sh
+.Install checkpointctl (pinned commit c20093c) to /tmp/checkpointctl, then run checkpointctl inspect --ps-tree-env on `/tmp/checkpoint-payment-gateway_payment-gateway*`. Expect exfil.sh
 [%collapsible]
 ====
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
 curl --silent --fail --location \
-  'https://raw.githubusercontent.com/jmhbnz/checkpointctl/main/bin/checkpointctl' \
+  'https://raw.githubusercontent.com/jmhbnz/checkpointctl/c20093c03b71cfc507f909729acaa5576a490c8e/bin/checkpointctl' \
   --output /tmp/checkpointctl
 
 chmod +x /tmp/checkpointctl

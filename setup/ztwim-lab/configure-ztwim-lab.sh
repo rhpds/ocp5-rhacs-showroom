@@ -299,6 +299,11 @@ metadata:
   name: ${SUBSCRIPTION_NAME}
   namespace: ${OPERATOR_NAMESPACE}
 spec:
+  # targetNamespaces must be explicit. Without it OLM leaves
+  # status.namespaces empty on this cluster, never builds an InstallPlan,
+  # and the subscription sits unresolved until the wait below times out.
+  targetNamespaces:
+    - ${OPERATOR_NAMESPACE}
   upgradeStrategy: Default
 EOF
   fi
