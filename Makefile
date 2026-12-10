@@ -14,6 +14,12 @@ CONTAINER_ENGINE   ?= $(shell command -v podman 2>/dev/null || command -v docker
 
 .PHONY: help build clean serve stop reset test
 
+# site.yml loads @sntke/antora-mermaid-extension. npx resolves it from this
+# tree; a global Antora install does not include it.
+node_modules: package.json
+	npm install
+	@touch node_modules
+
 help: ## Show this help
 	@echo "OpenShift Security Roadshow"
 	@echo ""
@@ -24,7 +30,7 @@ help: ## Show this help
 	@echo "The site will be available at: $(SITE_URL)"
 	@echo "Override any variable: make serve PORT=9090"
 
-build: clean ## Build the site using Antora
+build: node_modules clean ## Build the site using Antora
 	@echo "Building new site..."
 	npx antora --fetch $(PLAYBOOK) --stacktrace
 	@echo "Build process complete. Check the $(WWW_DIR) folder for the generated site."

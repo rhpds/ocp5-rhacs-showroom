@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pull the showroom repo on each bastion, run lab setup, and report status."""
+"""Reset the showroom repo on each bastion, run lab setup, and report status."""
 
 from __future__ import annotations
 
@@ -28,7 +28,8 @@ DEFAULT_LOG_DIR = SCRIPT_DIR / "logs"
 DEFAULT_REPO_URL = "https://github.com/rhpds/ocp5-rhacs-showroom.git"
 RESULT_MARK = "===== RESULT ====="
 
-# Clone or fast-forward ~/ocp5-rhacs-showroom, then run setup/lab-environment.sh.
+# Clone or reset ~/ocp5-rhacs-showroom to the remote branch, then run setup/lab-environment.sh.
+# A dirty checkout is cleaned first (tracked edits and untracked files, including nested repos).
 # Module labs (vault, splunk, ztwim, and the rest) are not invoked.
 CONFIGURE_SCRIPT = r"""
 set -u
@@ -51,13 +52,28 @@ if [[ ! -d "${REPO_DIR}/.git" ]]; then
     git clone -- "${REPO_URL}" "${REPO_DIR}" || repo_rc=$?
   fi
 else
-  if [[ -n "$(git -C "${REPO_DIR}" status --porcelain)" ]]; then
-    echo "ERROR: dirty tree in ${REPO_DIR}; not resetting"
-    git -C "${REPO_DIR}" status --porcelain
-    repo_rc=1
-  else
+  if ! dirty="$(git -C "${REPO_DIR}" status --porcelain)"; then
+    repo_rc=$?
+  elif [[ -n "${dirty}" ]]; then
+    echo "Dirty tree in ${REPO_DIR}; cleaning before reset"
+    printf '%s\n' "${dirty}"
+    # -ff removes untracked nested git repos (a second clone inside the checkout).
+    git -C "${REPO_DIR}" clean -ffd || repo_rc=$?
+    if [[ "$repo_rc" -eq 0 ]]; then
+      git -C "${REPO_DIR}" reset --hard || repo_rc=$?
+    fi
+  fi
+  if [[ "$repo_rc" -eq 0 ]]; then
     echo "Updating ${REPO_DIR}"
-    git -C "${REPO_DIR}" pull --ff-only || repo_rc=$?
+    git -C "${REPO_DIR}" fetch --prune origin || repo_rc=$?
+  fi
+  if [[ "$repo_rc" -eq 0 ]]; then
+    branch="$(git -C "${REPO_DIR}" rev-parse --abbrev-ref HEAD)"
+    if [[ "${branch}" == "HEAD" ]]; then
+      branch="main"
+    fi
+    echo "Resetting ${REPO_DIR} to origin/${branch}"
+    git -C "${REPO_DIR}" reset --hard "origin/${branch}" || repo_rc=$?
   fi
 fi
 
@@ -154,7 +170,7 @@ def configure_one(bastion: Bastion, repo_url: str, timeout: int) -> HostResult:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Git-pull the showroom repo on each bastion and run setup/lab-environment.sh."
+        description="Reset the showroom repo on each bastion to the remote branch and run setup/lab-environment.sh."
     )
     add_connection_args(parser)
     parser.add_argument("--repo-url", default=DEFAULT_REPO_URL, help="Git URL cloned when the checkout is missing")

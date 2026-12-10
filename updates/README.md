@@ -51,7 +51,7 @@ Each host prints the namespace, deployment, pod Ready state, and `GIT_REF`. The 
 
 ## Re-run bastion setup
 
-This updates `~/ocp5-rhacs-showroom` on the bastion (`git pull --ff-only`, or a clone when the checkout is missing) and runs `setup/lab-environment.sh`. A dirty tree is reported and left alone. Module labs under `setup/` are not run.
+This updates `~/ocp5-rhacs-showroom` on the bastion and runs `setup/lab-environment.sh`. A missing checkout is cloned. An existing checkout is fetched, then reset to `origin/<current-branch>` (`origin/main` when HEAD is detached). Local edits and untracked files are removed first (`git clean -ffd`, then `git reset --hard`), including an untracked nested clone. Module labs under `setup/` are not run.
 
 ```bash
 python3 configure_environments.py --csv bastions.csv
