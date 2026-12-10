@@ -135,7 +135,7 @@ python3 refresh_showroom.py --csv bastions.csv
 python3 configure_environments.py --csv bastions.csv
 ----
 
-`refresh_showroom.py` restarts the Showroom deployment so its init container reclones the configured git ref. `configure_environments.py` fast-forwards `~/ocp5-rhacs-showroom` on each bastion and runs `setup/lab-environment.sh`, then reports whether that environment is up to date and configured.
+`refresh_showroom.py` restarts the Showroom deployment so its init container reclones the configured git ref. `configure_environments.py` discards local changes in `~/ocp5-rhacs-showroom` on each bastion, resets that checkout to the remote branch, and runs `setup/lab-environment.sh`, then reports whether that environment is up to date and configured.
 
 == Optional cluster theming
 

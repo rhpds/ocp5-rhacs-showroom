@@ -176,13 +176,15 @@ ROUTE=$(oc get route web -o jsonpath='{.spec.host}')
 echo "http://$ROUTE"
 ----
 
-The hardened image ships a default page, so `/` returns HTTP 200. Rebuild the image in xref:101-11-rebuilding-images.adoc[101-11] when the page has to be your own content.
+The hardened image ships a default page, so `/` returns HTTP 200 and `It works!`. `ubi9/httpd-24` has no index file, so the same request returns 403 and the Red Hat Enterprise Linux test page. Rebuild the image in xref:101-11-rebuilding-images.adoc[101-11] when the page has to be your own content.
 
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
 ROUTE=$(oc get route web -o jsonpath='{.spec.host}')
-curl -sS -D - -o /dev/null "http://$ROUTE/" | head -n 1
-curl -sS "http://$ROUTE/" | head -5
+code=$(curl -sS -o /tmp/101-01-index.html -w "%{http_code}" "http://$ROUTE/")
+echo "HTTP ${code}"
+head -5 /tmp/101-01-index.html
+test "${code}" = "200"
 ----
 ====
 
