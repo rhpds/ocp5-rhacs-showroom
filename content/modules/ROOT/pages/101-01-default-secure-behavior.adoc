@@ -201,8 +201,6 @@ What breaks without this:
 
 NOTE: Restricted SCC defaults, Red Hat Hardened Images (or an equivalent non-root base), high ports, scanning/signing, digest pins, and tracked exceptions only when you must run as root.
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExa3R1YjV5eGt3MTQ2a2UxOGM0ZThzaTQwdXE3cHdmMGo3NXUzOHB0MiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MrCYIN3x0SgdG/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 Before moving to the next module, run the lab cleanup script to reset transient resources from this module.

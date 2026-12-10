@@ -156,8 +156,6 @@ NOTE: start at tier (app/platform) detail enough to prioritize; re-run when you 
 
 This track is complete. Return to the xref:index.adoc[home page] to choose the next track. 301 is the next one in the table of contents.
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExa3R1YjV5eGt3MTQ2a2UxOGM0ZThzaTQwdXE3cHdmMGo3NXUzOHB0MiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MrCYIN3x0SgdG/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 This module creates no projects. Cleanup removes leftover `201-11-app-*` namespaces if an older version of the lab created them.

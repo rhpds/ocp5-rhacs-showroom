@@ -238,8 +238,6 @@ IMPORTANT: tailored profiles, scan comparison, never disable `audit-log-forwardi
 
 NOTE: document why a check is disabled; re-scan after 201-06 and after tailoring. Splunk teardown runs with this module’s cleanup.
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMGh0OWkxemNoNmF4dG9lNHE4bncwOWpkdzR6NHJ6dDNuOW0xYnMwaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/7auaKlfmip8gE/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 Before moving to the next module, run the lab cleanup script. It removes the 201-07 TailoredProfile/scans **and** the Splunk stack left from 201-06.

@@ -175,8 +175,6 @@ IMPORTANT: Compliance Operator `ocp4-cis` for configuration evidence, Cluster Lo
 
 NOTE: a Compliance scan is not an RHACS CVE scan. Start with `ocp4-cis` audit-log rules after you have hunted events once.
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOWptdDZteGo5a3RheGc5ajc0bXh1bHNpYjN6NGJiY2NjajhsNDExayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/nbvFVPiEiJH6JOGIok/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 The cleanup script removes only this module’s `ScanSettingBinding` (`101-10-cis-audit`) and any leftover `cis-scan` suite from an older version of the lab. It does not delete instructor suites such as `acs-catch-all`.

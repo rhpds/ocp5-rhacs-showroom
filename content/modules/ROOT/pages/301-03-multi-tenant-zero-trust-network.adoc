@@ -153,8 +153,6 @@ What breaks without this:
 
 IMPORTANT: labeled ANPs only; never `oc delete banp default`. Cleanup uses the same labels.
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbnY0NDA0ZnJqNXh6cGNqeHNxZGd5Zm5qMnlpOHhrbm1hY2pwcG5ydSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/p18ohAgD3H60LSoI1C/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 Deletes the labeled ANPs and tenant projects. Does **not** touch `BaselineAdminNetworkPolicy/default`.

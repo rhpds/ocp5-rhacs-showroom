@@ -168,8 +168,6 @@ What breaks without this:
 
 IMPORTANT: Cleanup only deletes `301-05-ir` (not Splunk, not ACS policies).
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcW84bjNhdDZnN3VhbjkwOGdta2s5Yzg5anFscmU0Mm94cmVmcXVjZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/cEODGfeOYMRxK/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 Deletes project `301-05-ir` if you created the sleeper. Does not uninstall Splunk or ACS.

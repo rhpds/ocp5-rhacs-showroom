@@ -245,8 +245,6 @@ If the workload already runs under restricted after an image fix, stop there. A 
 Watch for drift after the exception ships: a later Deployment bump that adds `NET_RAW` or `runAsUser: 0` will succeed if the creator can use `privileged` (as `lab-user` just did without `--as`). Continuous detection—ACS policy, admission (xref:201-10-admission-governance.adoc[201-10]), or a Compliance Operator check—is what keeps the deny you demonstrated from rotting.
 ====
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcTYwZWZlazBoanhlcXV3NjkxdWg5YW52djBvMW1vYzkwZ3ZuYW4wOCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/YrMrSUfeh5do2FISt8/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 Before moving to the next module, run the lab cleanup script to reset transient resources from this module.

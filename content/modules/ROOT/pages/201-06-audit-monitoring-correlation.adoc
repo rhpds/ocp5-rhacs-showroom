@@ -203,8 +203,6 @@ IMPORTANT: ship audit immutably, align clocks, query by identity and verb, and b
 
 NOTE: this lab is the foundation for later ACS/IR correlation—not a replacement for runtime sensors. Splunk first boot is slow. **Do not tear down Splunk or the ClusterLogForwarder yet** — xref:201-07-compliance-tailoring.adoc[201-07] re-scans `ocp4-cis` against this forwarder. Module cleanup only deletes the sleeper project.
 
-image::https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbTkyMGVyZW5qaG84dHB1cWM3Z3l0eWlpNWhseW9vODZocTVyZmZhMiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7abGQa0aRJUurpII/giphy.gif[link=self, window=blank, width=100%, class="center"]
-
 == Cleanup
 
 This module’s cleanup removes project `201-06-a-correlation` only. Splunk and the audit `ClusterLogForwarder` stay for 201-07. After 201-07, lab cleanup removes those too (`setup/splunk-lab/clean.sh`).
