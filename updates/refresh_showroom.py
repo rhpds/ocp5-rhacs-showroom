@@ -46,8 +46,44 @@ if ! command -v oc >/dev/null 2>&1; then
   echo "ERROR: oc not found on PATH"
   exit 1
 fi
-if ! oc whoami >/dev/null 2>&1; then
+
+# Lab setup selects the admin context (system:admin client certificate).
+# A later lab command can leave a namespace context that fails oc whoami.
+# oc login -u system:admin reuses the certificate already in the kubeconfig
+# and does not prompt when stdin is closed. Switch back to admin afterward
+# so the current project is not left as default.
+ensure_oc_login() {
+  local user ctx
+  if oc config get-contexts -o name 2>/dev/null | grep -qx admin; then
+    oc config use-context admin >/dev/null 2>&1 || true
+  fi
+  if user="$(oc whoami 2>/dev/null)" && [[ -n "${user}" ]]; then
+    echo "OC_USER=${user}"
+    return 0
+  fi
+  echo "oc whoami failed ($(oc whoami 2>&1 || true)); logging in as system:admin"
+  oc login -u system:admin </dev/null || true
+  if oc config get-contexts -o name 2>/dev/null | grep -qx admin; then
+    oc config use-context admin >/dev/null 2>&1 || true
+  fi
+  if user="$(oc whoami 2>/dev/null)" && [[ -n "${user}" ]]; then
+    echo "OC_USER=${user}"
+    return 0
+  fi
+  while read -r ctx; do
+    [[ -z "${ctx}" ]] && continue
+    oc config use-context "${ctx}" >/dev/null 2>&1 || continue
+    if user="$(oc whoami 2>/dev/null)" && [[ -n "${user}" ]]; then
+      echo "OC_USER=${user}"
+      echo "OC_CONTEXT=${ctx}"
+      return 0
+    fi
+  done < <(oc config get-contexts -o name 2>/dev/null || true)
   echo "ERROR: oc is not logged in: $(oc whoami 2>&1 || true)"
+  return 1
+}
+
+if ! ensure_oc_login; then
   exit 1
 fi
 
