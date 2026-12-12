@@ -1,7 +1,6 @@
 = Setup and Navigation
 :toc:
 :toclevels: 1
-:sectnums:
 :icons: font
 
 include::partial$_attributes.adoc[]
@@ -16,9 +15,9 @@ include::partial$_attributes.adoc[]
 [[navigating-the-registry]]
 === Make the repositories public
 
-The bastion setup script signs in to Quay and sets *frontend* and *python-alpine-golden* to public (`POST /api/v1/repository/<namespace>/<name>/changevisibility` with `"visibility": "public"`). The patient-portal deployment pulls *frontend*. Later labs import *python-alpine-golden*.
+The setup script signs in to Quay and sets a few workshop applications called *frontend* and *python-alpine-golden* to public.
 
-Confirm both repositories are public before you continue. Each line should end in `public`. A 401 is a failure: Quay only returns that metadata to anonymous clients when public access is enabled. Open the *Quay* tab and sign in with Keycloak as `{quay_user}` to see the same repositories.
+Frist, confirm both repositories are public. Each line should end in `public`.
 
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
@@ -39,16 +38,14 @@ admin/python-alpine-golden public
 
 === Verify RHACS and Quay integration
 
-Central has no registry credentials into Quay until you create an image integration. Let's verify that the integration is working by scanning the `frontend:0.1` image again.
+Next, let's make sure that Central has access to Quay. Let's verify that the integration is working by scanning the `frontend:0.1` image again.
 
 [start=1]
 . Scan `frontend:0.1` again. The image registry is the same host stored on the integration.
 
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
-roxctl --insecure-skip-tls-verify -e "$ROX_CENTRAL_ADDRESS:443" \
-  image scan --image="$QUAY_URL/$QUAY_USER/frontend:0.1" --force -o table > /tmp/acs-00-scan.txt
-head -25 /tmp/acs-00-scan.txt
+roxctl image scan --image="$QUAY_URL/$QUAY_USER/frontend:0.1" --insecure-skip-tls-verify -e "$ROX_CENTRAL_ADDRESS:443" --force -o table
 ----
 
 [.console-output]
@@ -121,9 +118,11 @@ frontend-5c487dcb47-z9stn            1/1     Running   0          54s
 payment-processor-6644dfc5b7-5vzqh   1/1     Running   0          51s
 ----
 
+You're ready for your first excersize!
+
 == Security Exercise: Trusted Image Pulls from Quay
 
-You built, scanned, and deployed the *frontend* image through Quay. Before moving on, verify that OpenShift is running the same image you pushed—not an unexpected registry, tag, or stale pull.
+So, you built, scanned, and deployed the *frontend* image through Quay. Before moving on, verify that OpenShift is running the same image you pushed—not an unexpected registry, tag, or stale pull.
 
 === Scenario
 
@@ -141,18 +140,17 @@ include::partial$security-exercise-task-intro.adoc[]
 ----
 oc get deploy frontend -n patient-portal \
   -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
-echo "Expected: $QUAY_URL/$QUAY_USER/frontend:0.1"
 ----
 ====
 
-.Describe pods in namespace patient-portal with label app=frontend and grep Image, Failed, Back-off, and ImagePullBackOff. Expect an Image line for frontend:0.1 on every pod, and no pull failure
+.Describe pods in namespace patient-portal with label app=frontend and grep Image:
 [%collapsible]
 ====
 Kubernetes drops pull events after a short time. The `Image:` field remains. `ImagePullBackOff` means the node did not finish pulling that image.
 
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
-oc describe pod -n patient-portal -l app=frontend | grep -E 'Image:|Failed|Back-off|ImagePullBackOff|ErrImagePull'
+oc describe pod -n patient-portal -l app=frontend | grep -E 'Image:'
 ----
 
 [.console-output]
@@ -171,39 +169,20 @@ The bastion does not keep a local copy of the image. Pull it from Quay, then com
 
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
-IMG="$QUAY_URL/$QUAY_USER/frontend:0.1"
-podman pull --tls-verify=false "$IMG"
-DIGEST=$(podman inspect --format '{{.Digest}}' "$IMG")
-echo "Quay digest: $DIGEST"
-if [ -z "$DIGEST" ]; then
-  echo "Error: podman returned an empty digest for $IMG" >&2
-  exit 1
-fi
-oc get pod -n patient-portal -l app=frontend -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.containerStatuses[0].imageID}{"\n"}{end}' | tee /tmp/acs-00-imageids.txt
-grep -q "$DIGEST" /tmp/acs-00-imageids.txt && echo "Match: pods are running $DIGEST"
+podman pull --tls-verify=false "$QUAY_URL/$QUAY_USER/frontend:0.1"
+podman inspect --format '{{.Digest}}' "$QUAY_URL/$QUAY_USER/frontend:0.1"
+
+oc get pod -n patient-portal -l app=frontend -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.containerStatuses[0].imageID}{"\n"}{end}' 
 ----
 ====
 
-.Scan image $QUAY_URL/$QUAY_USER/frontend:0.1 with roxctl at $ROX_CENTRAL_ADDRESS:443, --insecure-skip-tls-verify, GRPC_ENFORCE_ALPN_ENABLED=false, output table, and show the first 15 lines
-[%collapsible]
-====
-[source,bash,subs="+macros,+attributes",role=execute]
-----
-roxctl --insecure-skip-tls-verify -e "$ROX_CENTRAL_ADDRESS:443" \
-  image scan --image="$QUAY_URL/$QUAY_USER/frontend:0.1" --force -o table | head -15
-----
-====
-
-TIP: Earlier in this module you had to make the Quay repository *public* before the deploy succeeded. If the repository were private and no `imagePullSecret` were configured, frontend pods would stay in `ImagePullBackOff`—a common production misconfiguration.
-
-image::00-quay-tags.png[Quay frontend repository tags,link=self, window=blank, width=100%]
+Do you have your proof? Can you go back to Morgan with an answer?
 
 === What you learned
 
 * OpenShift keeps the full image reference on each pod after pull events expire.
 * Tag names alone are not enough; digest comparison proves the cluster runs the same bits you scanned in Quay.
-* Registry visibility (public vs private) and pull secrets directly affect whether workloads can start securely.
-* RHACS ties vulnerability data to the exact image URI your deployments pull from Quay.
+* Registry visibility and pull secrets directly affect whether workloads can start securely.
 
 == RHACS Basics
 
@@ -236,7 +215,7 @@ The "Dashboard" or RHACS home page has 3 sections:
 
 image::01-acs-dashboard-00.png[link=self, window=blank, width=100%, Numbered Dashboard]
 
-=== 1. Navigation Bar
+=== Navigation Bar
 
 The top bar contains the following functionality:
 

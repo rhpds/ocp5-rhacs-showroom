@@ -140,8 +140,8 @@ oc get compliancecheckresults -n openshift-compliance --no-headers \
 oc get compliancecheckresults -n openshift-compliance -o json \
   | jq -r '
     .items[]
-    | select((.metadata.name | test("audit-log|audit-logging|log-forward";"i"))
-        and ((.status|tostring|ascii_upcase) != "PASS"))
+    | select(.metadata.name | test("audit-log|audit-logging|log-forward";"i"))
+    | select(.status | tostring | ascii_upcase != "PASS")
     | "===== \(.metadata.name)  status=\(.status)  severity=\(.severity) =====\n\(.instructions // .description)\n"
   '
 ----

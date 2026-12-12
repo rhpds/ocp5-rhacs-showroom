@@ -153,7 +153,7 @@ oc get compliancecheckresults -n openshift-compliance --no-headers \
 oc get compliancecheckresults -n openshift-compliance -o json \
   | jq -r '
     .items[]
-    | select((.status|tostring|ascii_upcase|contains("FAIL")))
+    | select(.status|tostring|ascii_upcase|contains("FAIL"))
     | select(.metadata.name | test("audit-log|audit-logging|log-forward";"i") | not)
     | "\(.metadata.name)\t\(.metadata.annotations["compliance.openshift.io/rule"] // "no-rule-annotation")"
   ' | head -15

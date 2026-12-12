@@ -7,7 +7,7 @@ This lab shows how to block workloads with Log4Shell vulnerabilities using Red H
 * Craft a policy to block the deployment of any application that uses log4shell
 * Verify the policy in the RHACS console
 
-== 1. Clean Up Environment
+== Clean Up Environment
 
 Run these commands to reset your environment:
 
@@ -33,7 +33,7 @@ else
 fi
 ----
 
-== 2. Deploy Vulnerable Application
+== Deploy Vulnerable Application
 
 Awesome! You're ready to go. Now, create a new project and deploy the vulnerable Log4Shell app:
 
@@ -87,7 +87,7 @@ log4shell-6454cfb8c9-whskt   1/1     Running             0          12s
 ----
 
 
-== 3. Verify Vulnerability
+== Verify Vulnerability
 
 Scan the image to confirm the Log4Shell vulnerability is present:
 
@@ -116,7 +116,7 @@ WARN:   A total of 4 unique vulnerabilities were found in 5 components
 
 Look for CVE-2021-44228 in the output. It should be at the top of the list.
 
-== 4. Review the Vulnerability in the RHACS Console
+== Review the Vulnerability in the RHACS Console
 
 Quickly identifying a vulnerability with RHACS enables you to proactively protect your workloads, minimize risk, and respond to security threats before they can be exploited.
 
@@ -139,7 +139,7 @@ image::BH-log4shell-02.png[link=self, window=blank, width=100%]
 
 image::BH-log4shell-03.png[link=self, window=blank, width=100%]
 
-== 5. Apply Policy to Block Log4Shell at the build, deploy and runtime stages
+== Apply Policy to Block Log4Shell at the build, deploy and runtime stages
 
 Below, you will be deploying one policy that will block the log4shell vulnerability.
 
@@ -191,7 +191,7 @@ EOF
 oc apply -f block-log4shell-policy.yaml -n stackrox
 ----
 
-== 6. Review Violations
+== Review Violations
 
 1. In the RHACS console, go to the **Violations** page.
 
@@ -249,7 +249,7 @@ In case of emergency, add the annotation {"admission.stackrox.io/break-glass": "
 
 Congrats! Moving forward no applications will be able to deploy with the vulnerable Log4j version!
 
-== 7. Clean Up
+== Clean Up
 
 Before you go! please Run these commands to clean up:
 

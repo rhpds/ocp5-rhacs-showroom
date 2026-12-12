@@ -3,7 +3,6 @@
 
 = Git Commit Signing with Trusted Artifact Signer
 :toc:
-:sectnums:
 :icons: font
 
 == Prerequisites
