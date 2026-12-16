@@ -255,7 +255,7 @@ include::partial$validate-job-rerun.adoc[]
 
 Lab Checks use the same Job flow. Each lab also grades a scored object from *Your change*.
 
-== 2 Important things to remember
+== Important things to remember
 
 * Console URLs and passwords for Gitea, Keycloak, RHTPA, and Developer Hub are on xref:index.adoc[Welcome]. 
 * Never commit credentials to a public repository (`LW_USERNAME` / `LW_PASSWORD`, `student_password`, `cosign.key`).

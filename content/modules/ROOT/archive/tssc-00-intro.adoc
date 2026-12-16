@@ -3,7 +3,6 @@
 
 = Trusted Artifact Signer — Container Signing
 :toc:
-:sectnums:
 :icons: font
 
 == Module Goals

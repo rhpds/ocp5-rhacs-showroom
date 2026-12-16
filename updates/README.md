@@ -33,6 +33,8 @@ See [bastions.example.csv](bastions.example.csv).
 
 Showroom clones the guide in an init container (`git-cloner`) every time the pod starts. The catalog stores a pinned `GIT_REPO_REF`. This script changes the cloner so each rebuild checks out `main` and then builds the site. The catalog pin is left in place and is not what the cloner checks out.
 
+Before it touches the deployment, the script selects the `admin` kubeconfig context. If `oc whoami` still fails, it runs `oc login -u system:admin` with the client certificate already stored in the kubeconfig, then returns to the `admin` context.
+
 Wetty runs in the same pod, so open Showroom terminals drop until the new pod is Ready.
 
 ```bash
