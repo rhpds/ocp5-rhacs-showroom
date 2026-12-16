@@ -17,7 +17,7 @@ include::partial$_attributes.adoc[]
 
 The setup script signs in to Quay and sets a few workshop applications called *frontend* and *python-alpine-golden* to public.
 
-Frist, confirm both repositories are public. Each line should end in `public`.
+First, confirm both repositories are public. Each line should end in `public`.
 
 [source,bash,subs="+macros,+attributes",role=execute]
 ----
