@@ -118,7 +118,7 @@ frontend-5c487dcb47-z9stn            1/1     Running   0          54s
 payment-processor-6644dfc5b7-5vzqh   1/1     Running   0          51s
 ----
 
-You're ready for your first excersize!
+You're ready for your first exercise!
 
 == Security Exercise: Trusted Image Pulls from Quay
 
